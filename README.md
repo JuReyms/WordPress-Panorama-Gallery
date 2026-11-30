@@ -18,6 +18,12 @@ Affiche une grande image panoramique défilable horizontalement, avec une miniat
 2. Dans WordPress : Extensions > Ajouter > Téléverser une extension, choisir le zip, puis activer.
 3. Dans l'éditeur, insérer le bloc « Panorama » et choisir une image très large.
 
+### Mises à jour
+
+À partir de la 2.1.0, l'extension se met à jour depuis les releases GitHub de ce dépôt, sans passer par WordPress.org. WordPress vérifie la dernière release toutes les 6 heures et propose la mise à jour comme pour n'importe quelle extension (Tableau de bord > Mises à jour, ou la liste des extensions). Pour qu'elle se fasse seule, cliquer sur **Activer les mises à jour automatiques** dans la liste des extensions. **Rechercher des mises à jour** relit GitHub tout de suite.
+
+Seul le zip `panorama-gallery-X.Y.Z.zip` joint à la release par `bin/release.sh` est accepté. Une release sans ce zip n'est pas proposée.
+
 ### Blocs
 
 | Bloc | Rôle |
@@ -60,6 +66,7 @@ Hauteur du panorama : variable `--panorama-height` (par défaut `clamp(180px, 34
 panorama-gallery.php     enregistrement des blocs et des fichiers
 includes/render.php      rendu serveur commun
 includes/media.php       panoramas en pleine définition
+includes/updater.php     mises à jour depuis les releases GitHub
 blocks/*/block.json      métadonnées des deux blocs
 assets/editor.js         éditeur (sans étape de construction)
 assets/view.js           comportement sur le site
@@ -85,7 +92,7 @@ Dans **Articles → Tous les articles**, les filtres **Avec un bloc Panorama** e
 1. Passer la version dans l'en-tête de `panorama-gallery.php` et dans `PANORAMA_GALLERY_VERSION`.
 2. Ajouter sa section `## X.Y.Z` en haut de `CHANGELOG.md`.
 3. Commiter et pousser `main`.
-4. Lancer `bash bin/release.sh` : zip dans `dist/`, étiquette `vX.Y.Z`, release GitHub avec le zip et la section du journal.
+4. Lancer `bash bin/release.sh` : zip dans `dist/`, étiquette `vX.Y.Z`, release GitHub avec le zip et la section du journal. Les sites l'installent ensuite d'eux-mêmes (voir « Mises à jour »).
 
 `bash bin/release.sh --zip` construit seulement le zip. Le zip ne contient que les fichiers commités, sans les fichiers de développement (liste dans `.gitattributes`).
 
@@ -106,6 +113,12 @@ Displays a large panoramic image with horizontal scrolling and a thumbnail below
 1. Download `panorama-gallery-X.Y.Z.zip` from the [latest release](https://github.com/JuReyms/WordPress-Panorama-Gallery/releases/latest).
 2. In WordPress: Plugins > Add New > Upload Plugin, choose the zip, then activate.
 3. In the editor, insert the "Panorama" block and pick a very wide image.
+
+### Updates
+
+From 2.1.0 on, the plugin updates itself from this repository's GitHub releases, without WordPress.org. WordPress checks the latest release every 6 hours and offers the update like any other plugin. To install it automatically, click **Enable auto-updates** in the plugins list. **Check again** on the Updates screen reads GitHub right away.
+
+Only the `panorama-gallery-X.Y.Z.zip` file attached to the release by `bin/release.sh` is accepted. A release without it is not offered.
 
 ### Blocks
 
