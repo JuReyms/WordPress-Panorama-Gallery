@@ -18,6 +18,14 @@ Affiche une grande image panoramique défilable horizontalement, avec une miniat
 2. Dans WordPress : Extensions > Ajouter > Téléverser une extension, choisir le zip, puis activer.
 3. Dans l'éditeur, insérer le bloc « Panorama » et choisir une image très large.
 
+### Mises à jour
+
+À partir de la 2.1.0, l'extension se met à jour depuis les releases GitHub de ce dépôt, sans passer par WordPress.org. WordPress vérifie la dernière release toutes les 6 heures et propose la mise à jour comme pour n'importe quelle extension (Tableau de bord > Mises à jour, ou la liste des extensions). Pour qu'elle se fasse seule, cliquer sur **Activer les mises à jour automatiques** dans la liste des extensions. **Rechercher des mises à jour** relit GitHub tout de suite.
+
+Seul le zip `panorama-gallery-X.Y.Z.zip` joint à la release par `bin/release.sh` est accepté, avec sa signature `panorama-gallery-X.Y.Z.zip.sig`. Une release sans ces deux fichiers n'est pas proposée.
+
+**Signature.** Chaque zip est signé (Ed25519) avec une clé privée qui reste sur la machine de l'auteur. Avant d'installer, l'extension vérifie la signature avec la clé publique écrite dans `includes/updater.php`, et refuse un zip modifié ou signé par une autre clé : l'extension en place reste. Publier une release sur GitHub ne suffit donc pas à installer du code sur les sites ; il faut aussi la clé privée.
+
 ### Blocs
 
 | Bloc | Rôle |
@@ -60,12 +68,14 @@ Hauteur du panorama : variable `--panorama-height` (par défaut `clamp(180px, 34
 panorama-gallery.php     enregistrement des blocs et des fichiers
 includes/render.php      rendu serveur commun
 includes/media.php       panoramas en pleine définition
+includes/updater.php     mises à jour depuis les releases GitHub
 blocks/*/block.json      métadonnées des deux blocs
 assets/editor.js         éditeur (sans étape de construction)
 assets/view.js           comportement sur le site
 assets/style.css         styles du site et de l'éditeur
 assets/editor.css        styles de l'éditeur seul
 bin/release.sh           publication d'une version
+bin/sign.mjs             signature des zips (Ed25519)
 ```
 
 Aucune étape de construction : le dossier se déploie tel quel.
@@ -85,7 +95,9 @@ Dans **Articles → Tous les articles**, les filtres **Avec un bloc Panorama** e
 1. Passer la version dans l'en-tête de `panorama-gallery.php` et dans `PANORAMA_GALLERY_VERSION`.
 2. Ajouter sa section `## X.Y.Z` en haut de `CHANGELOG.md`.
 3. Commiter et pousser `main`.
-4. Lancer `bash bin/release.sh` : zip dans `dist/`, étiquette `vX.Y.Z`, release GitHub avec le zip et la section du journal.
+4. Lancer `bash bin/release.sh` : zip signé dans `dist/`, étiquette `vX.Y.Z`, release GitHub avec le zip, sa signature et la section du journal. Les sites l'installent ensuite d'eux-mêmes (voir « Mises à jour »).
+
+La signature demande la clé privée, `~/.lfg-release/lfg-release-ed25519.pem` (ou le chemin de `LFG_RELEASE_KEY`), créée une fois par `node bin/sign.mjs --keygen`. Elle ne va jamais dans un dépôt ni sur un serveur. En garder une copie hors de la machine : sans elle, plus aucune mise à jour automatique ne passe, et changer de clé demande une version installée à la main.
 
 `bash bin/release.sh --zip` construit seulement le zip. Le zip ne contient que les fichiers commités, sans les fichiers de développement (liste dans `.gitattributes`).
 
@@ -106,6 +118,14 @@ Displays a large panoramic image with horizontal scrolling and a thumbnail below
 1. Download `panorama-gallery-X.Y.Z.zip` from the [latest release](https://github.com/JuReyms/WordPress-Panorama-Gallery/releases/latest).
 2. In WordPress: Plugins > Add New > Upload Plugin, choose the zip, then activate.
 3. In the editor, insert the "Panorama" block and pick a very wide image.
+
+### Updates
+
+From 2.1.0 on, the plugin updates itself from this repository's GitHub releases, without WordPress.org. WordPress checks the latest release every 6 hours and offers the update like any other plugin. To install it automatically, click **Enable auto-updates** in the plugins list. **Check again** on the Updates screen reads GitHub right away.
+
+Only the `panorama-gallery-X.Y.Z.zip` file attached to the release by `bin/release.sh` is accepted, together with its `panorama-gallery-X.Y.Z.zip.sig` signature. A release without both files is not offered.
+
+**Signature.** Each zip is signed (Ed25519) with a private key that stays on the author's machine. Before installing, the plugin checks the signature against the public key in `includes/updater.php` and rejects a modified zip or one signed by another key; the installed version stays. Publishing a GitHub release is therefore not enough to install code on the sites: the private key is needed too.
 
 ### Blocks
 
@@ -164,7 +184,9 @@ No build step: the folder can be deployed as is.
 1. Bump the version in the `panorama-gallery.php` header and in `PANORAMA_GALLERY_VERSION`.
 2. Add its `## X.Y.Z` section at the top of `CHANGELOG.md`.
 3. Commit and push `main`.
-4. Run `bash bin/release.sh`: zip in `dist/`, `vX.Y.Z` tag, GitHub release with the zip and the changelog section.
+4. Run `bash bin/release.sh`: signed zip in `dist/`, `vX.Y.Z` tag, GitHub release with the zip, its signature and the changelog section.
+
+Signing needs the private key, `~/.lfg-release/lfg-release-ed25519.pem` (or the `LFG_RELEASE_KEY` path), created once with `node bin/sign.mjs --keygen`. It never goes into a repository or onto a server. Keep a copy off the machine: without it, no automatic update goes through, and changing keys requires a manually installed version.
 
 `bash bin/release.sh --zip` only builds the zip. The zip contains committed files only, without development files (listed in `.gitattributes`).
 
