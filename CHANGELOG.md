@@ -1,6 +1,6 @@
 # Journal des changements
 
-## 2.1.1 (non publiée)
+## 2.1.1 (30/11/2026)
 
 - Le lien « Activer les mises à jour automatiques » reste visible même quand GitHub ne répond pas ou renvoie une release sans signature (réponse en cache juste après une publication) : l'extension se déclare toujours gérée, sans nouvelle version. Nouvel essai après 15 minutes au lieu d'une heure.
 
