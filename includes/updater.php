@@ -21,6 +21,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'PANORAMA_GALLERY_REPO', 'JuReyms/WordPress-Panorama-Gallery' );
 
+/**
+ * Adresses de téléchargement acceptées : le dépôt actuel et son futur nom, lfg-panorama-gallery.
+ * Après le renommage, GitHub redirige l'ancienne adresse de l'API et donne les zips sous le nouveau nom.
+ * La signature reste exigée dans les deux cas : un dépôt recréé sous l'ancien nom ne pourrait rien installer.
+ *
+ * @return string[]
+ */
+function panorama_gallery_download_prefixes() {
+	return array(
+		'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/',
+		'https://github.com/JuReyms/lfg-panorama-gallery/releases/download/',
+	);
+}
+
+/**
+ * Vrai si l'adresse est celle d'un fichier de release de ce dépôt (sous l'un de ses noms).
+ *
+ * @param string $url Adresse à vérifier.
+ * @return bool
+ */
+function panorama_gallery_is_release_url( $url ) {
+	foreach ( panorama_gallery_download_prefixes() as $prefix ) {
+		if ( 0 === strpos( (string) $url, $prefix ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 // Clé publique de signature des releases (node bin/sign.mjs --public). La changer demande une version installée à la main.
 define( 'PANORAMA_GALLERY_RELEASE_KEY', 'AiBshZ6LgN1gdGjPOQCOpcQGfAMsl6EvkSKepKFmklg=' );
 
@@ -50,10 +79,9 @@ function panorama_gallery_latest_release() {
 		$data    = json_decode( wp_remote_retrieve_body( $response ), true );
 		$version = is_array( $data ) ? ltrim( (string) ( $data['tag_name'] ?? '' ), 'v' ) : '';
 		if ( preg_match( '/^\d+\.\d+\.\d+$/', $version ) ) {
-			$prefix = 'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/';
-			$files  = array();
+			$files = array();
 			foreach ( (array) ( $data['assets'] ?? array() ) as $asset ) {
-				if ( is_array( $asset ) && 0 === strpos( (string) ( $asset['browser_download_url'] ?? '' ), $prefix ) ) {
+				if ( is_array( $asset ) && panorama_gallery_is_release_url( (string) ( $asset['browser_download_url'] ?? '' ) ) ) {
 					$files[ (string) ( $asset['name'] ?? '' ) ] = (string) $asset['browser_download_url'];
 				}
 			}
@@ -134,8 +162,7 @@ function panorama_gallery_signature_valid( $file, $signature ) {
 add_filter(
 	'upgrader_pre_download',
 	function ( $reply, $package ) {
-		$prefix = 'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/';
-		if ( false !== $reply || ! is_string( $package ) || 0 !== strpos( $package, $prefix ) ) {
+		if ( false !== $reply || ! is_string( $package ) || ! panorama_gallery_is_release_url( $package ) ) {
 			return $reply;
 		}
 		$failed = new WP_Error( 'panorama_gallery_signature', __( 'Mise à jour refusée : le zip de Panorama Gallery n’est pas signé par la clé de l’auteur.', 'panorama-gallery-block-wp' ) );
