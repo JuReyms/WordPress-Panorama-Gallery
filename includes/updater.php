@@ -71,7 +71,8 @@ function panorama_gallery_latest_release() {
 			}
 		}
 	}
-	set_site_transient( 'panorama_gallery_release', $release, $release ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
+	// Après un échec (GitHub injoignable, ou réponse en cache d'une release sans signature), nouvel essai dans 15 minutes.
+	set_site_transient( 'panorama_gallery_release', $release, $release ? 6 * HOUR_IN_SECONDS : 15 * MINUTE_IN_SECONDS );
 	return $release;
 }
 
@@ -86,7 +87,14 @@ add_filter(
 		}
 		$release = panorama_gallery_latest_release();
 		if ( ! $release ) {
-			return $update;
+			// Pas de release valable pour l'instant : on dit quand même à WordPress que l'extension se met à jour,
+			// sans nouvelle version. Sinon il la croit non gérée et retire le lien « mises à jour automatiques ».
+			return array(
+				'slug'    => 'panorama-gallery',
+				'version' => (string) ( $plugin_data['Version'] ?? PANORAMA_GALLERY_VERSION ),
+				'url'     => 'https://github.com/' . PANORAMA_GALLERY_REPO,
+				'package' => '',
+			);
 		}
 		return array(
 			'slug'    => 'panorama-gallery',

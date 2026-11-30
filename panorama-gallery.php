@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LFG - Panorama Gallery
  * Description:       Affiche une image panoramique défilable horizontalement (molette, glisser, doigt, clavier), avec une miniature de navigation. Reprend aussi l'ancien bloc « LFG Panorama » de lfg-block-custom.
- * Version:           2.1.0
+ * Version:           2.1.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            La Ferme Graphique
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PANORAMA_GALLERY_VERSION', '2.1.0' );
+define( 'PANORAMA_GALLERY_VERSION', '2.1.1' );
 define( 'PANORAMA_GALLERY_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/media.php';

@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 2.1.1 (non publiée)
+
+- Le lien « Activer les mises à jour automatiques » reste visible même quand GitHub ne répond pas ou renvoie une release sans signature (réponse en cache juste après une publication) : l'extension se déclare toujours gérée, sans nouvelle version. Nouvel essai après 15 minutes au lieu d'une heure.
+
 ## 2.1.0 (30/11/2026)
 
 - Mises à jour depuis les releases GitHub du dépôt, sans WordPress.org : WordPress propose la nouvelle version comme pour toute extension, et peut l'installer seul si les mises à jour automatiques sont activées pour l'extension. Seul le zip joint à la release par `bin/release.sh` est accepté. La 2.1.0 elle-même s'installe encore à la main.
