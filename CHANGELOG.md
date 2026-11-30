@@ -3,6 +3,7 @@
 ## 2.1.0 (non publiée)
 
 - Mises à jour depuis les releases GitHub du dépôt, sans WordPress.org : WordPress propose la nouvelle version comme pour toute extension, et peut l'installer seul si les mises à jour automatiques sont activées pour l'extension. Seul le zip joint à la release par `bin/release.sh` est accepté. La 2.1.0 elle-même s'installe encore à la main.
+- Zip signé (Ed25519) : avant d'installer, l'extension vérifie la signature jointe à la release avec la clé publique de l'auteur, et refuse un zip modifié, signé par une autre clé ou sans signature.
 
 ## 2.0.2 (24/11/2026)
 
