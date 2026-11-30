@@ -34,6 +34,8 @@ notes=$(awk -v v="$version" '
 mkdir -p dist
 git archive --format=zip --prefix=panorama-gallery/ -o "$zip" HEAD
 echo "Zip : $zip"
+# Signature Ed25519 : sans elle, les sites refusent la mise à jour (includes/updater.php).
+node bin/sign.mjs "$zip" || fail "signature impossible (clé privée : node bin/sign.mjs --keygen)"
 
 [ "${1:-}" = "--zip" ] && exit 0
 
@@ -46,5 +48,5 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null && fail "l'étiquette $tag
 
 git tag -a "$tag" -m "Panorama Gallery $version"
 git push --quiet origin "$tag"
-printf '%s\n' "$notes" | gh release create "$tag" "$zip" --title "Panorama Gallery $version" --notes-file -
+printf '%s\n' "$notes" | gh release create "$tag" "$zip" "$zip.sig" --title "Panorama Gallery $version" --notes-file -
 echo "Publié : $tag"

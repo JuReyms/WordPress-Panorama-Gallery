@@ -7,6 +7,11 @@
  * bin/release.sh porte le zip panorama-gallery-X.Y.Z.zip ; WordPress le propose comme une mise à jour
  * ordinaire, et l'applique seul si les mises à jour automatiques sont activées pour l'extension.
  *
+ * Chaque zip est signé (Ed25519) par bin/sign.mjs avec une clé privée qui ne quitte pas la machine de
+ * l'auteur. Avant d'installer, l'extension télécharge le zip et sa signature (.sig, jointe à la release)
+ * et refuse la mise à jour si la signature ne correspond pas à la clé publique ci-dessous. Un compte
+ * GitHub piraté ne suffit donc pas à installer du code : il faudrait aussi la clé privée.
+ *
  * @package PanoramaGallery
  */
 
@@ -15,6 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'PANORAMA_GALLERY_REPO', 'JuReyms/WordPress-Panorama-Gallery' );
+
+// Clé publique de signature des releases (node bin/sign.mjs --public). La changer demande une version installée à la main.
+define( 'PANORAMA_GALLERY_RELEASE_KEY', 'AiBshZ6LgN1gdGjPOQCOpcQGfAMsl6EvkSKepKFmklg=' );
 
 /**
  * Dernière release : version, zip, page et notes. Tableau vide si GitHub ne répond pas
@@ -43,17 +51,23 @@ function panorama_gallery_latest_release() {
 		$version = is_array( $data ) ? ltrim( (string) ( $data['tag_name'] ?? '' ), 'v' ) : '';
 		if ( preg_match( '/^\d+\.\d+\.\d+$/', $version ) ) {
 			$prefix = 'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/';
+			$files  = array();
 			foreach ( (array) ( $data['assets'] ?? array() ) as $asset ) {
-				// Seul le zip construit par bin/release.sh, téléchargé depuis ce dépôt, est accepté.
-				if ( is_array( $asset ) && 'panorama-gallery-' . $version . '.zip' === ( $asset['name'] ?? '' ) && 0 === strpos( (string) ( $asset['browser_download_url'] ?? '' ), $prefix ) ) {
-					$release = array(
-						'version' => $version,
-						'package' => (string) $asset['browser_download_url'],
-						'url'     => (string) ( $data['html_url'] ?? 'https://github.com/' . PANORAMA_GALLERY_REPO ),
-						'notes'   => (string) ( $data['body'] ?? '' ),
-						'date'    => (string) ( $data['published_at'] ?? '' ),
-					);
+				if ( is_array( $asset ) && 0 === strpos( (string) ( $asset['browser_download_url'] ?? '' ), $prefix ) ) {
+					$files[ (string) ( $asset['name'] ?? '' ) ] = (string) $asset['browser_download_url'];
 				}
+			}
+			// Seul le zip construit par bin/release.sh, avec sa signature, téléchargés depuis ce dépôt, est proposé.
+			$zip = 'panorama-gallery-' . $version . '.zip';
+			if ( isset( $files[ $zip ], $files[ $zip . '.sig' ] ) ) {
+				$release = array(
+					'version'   => $version,
+					'package'   => $files[ $zip ],
+					'signature' => $files[ $zip . '.sig' ],
+					'url'       => (string) ( $data['html_url'] ?? 'https://github.com/' . PANORAMA_GALLERY_REPO ),
+					'notes'     => (string) ( $data['body'] ?? '' ),
+					'date'      => (string) ( $data['published_at'] ?? '' ),
+				);
 			}
 		}
 	}
@@ -83,6 +97,63 @@ add_filter(
 	},
 	10,
 	3
+);
+
+/**
+ * Vrai si le fichier est bien signé par la clé de l'auteur (signature Ed25519 en base64).
+ *
+ * @param string $file      Chemin du zip téléchargé.
+ * @param string $signature Signature en base64.
+ * @return bool
+ */
+function panorama_gallery_signature_valid( $file, $signature ) {
+	$signature = base64_decode( trim( $signature ), true );
+	$key       = base64_decode( PANORAMA_GALLERY_RELEASE_KEY, true );
+	if ( false === $signature || false === $key || 64 !== strlen( $signature ) || 32 !== strlen( $key ) || ! is_readable( $file ) || ! function_exists( 'sodium_crypto_sign_verify_detached' ) ) {
+		return false;
+	}
+	try {
+		return sodium_crypto_sign_verify_detached( $signature, (string) file_get_contents( $file ), $key ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Fichier local.
+	} catch ( Exception $e ) {
+		return false;
+	}
+}
+
+/**
+ * Avant toute installation du zip de la release : téléchargement, puis vérification de la signature.
+ * Un zip mal signé ou sans signature est supprimé et la mise à jour s'arrête, l'extension en place reste.
+ */
+add_filter(
+	'upgrader_pre_download',
+	function ( $reply, $package ) {
+		$prefix = 'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/';
+		if ( false !== $reply || ! is_string( $package ) || 0 !== strpos( $package, $prefix ) ) {
+			return $reply;
+		}
+		$failed = new WP_Error( 'panorama_gallery_signature', __( 'Mise à jour refusée : le zip de Panorama Gallery n’est pas signé par la clé de l’auteur.', 'panorama-gallery-block-wp' ) );
+		$release = panorama_gallery_latest_release();
+		if ( empty( $release['signature'] ) || $release['package'] !== $package ) {
+			return $failed;
+		}
+		$signature = wp_remote_get( $release['signature'], array( 'timeout' => 15 ) );
+		if ( 200 !== wp_remote_retrieve_response_code( $signature ) ) {
+			return $failed;
+		}
+		if ( ! function_exists( 'download_url' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$file = download_url( $package, 300 );
+		if ( is_wp_error( $file ) ) {
+			return $file;
+		}
+		if ( ! panorama_gallery_signature_valid( $file, wp_remote_retrieve_body( $signature ) ) ) {
+			wp_delete_file( $file );
+			return $failed;
+		}
+		return $file;
+	},
+	10,
+	2
 );
 
 /**
