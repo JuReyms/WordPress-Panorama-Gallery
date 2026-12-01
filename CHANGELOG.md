@@ -1,6 +1,6 @@
 # Journal des changements
 
-## 2.1.3 (non publiée)
+## 2.1.3 (02/12/2026)
 
 - Le dépôt GitHub s'appelle désormais `lfg-panorama-gallery` : les mises à jour le lisent directement sous ce nom et n'acceptent plus l'ancien. Liens du README et en-tête `Update URI` à jour.
 
