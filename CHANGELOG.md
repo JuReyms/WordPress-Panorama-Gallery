@@ -1,6 +1,6 @@
 # Journal des changements
 
-## 2.1.2 (non publiée)
+## 2.1.2 (01/12/2026)
 
 - Préparation du renommage du dépôt GitHub en `lfg-panorama-gallery` : les mises à jour acceptent les zips publiés sous l'ancien et sous le nouveau nom, toujours avec la signature exigée. À installer sur les sites avant de renommer le dépôt.
 
