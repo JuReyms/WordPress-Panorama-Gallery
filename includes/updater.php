@@ -19,20 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PANORAMA_GALLERY_REPO', 'JuReyms/WordPress-Panorama-Gallery' );
+define( 'PANORAMA_GALLERY_REPO', 'JuReyms/lfg-panorama-gallery' );
 
 /**
- * Adresses de téléchargement acceptées : le dépôt actuel et son futur nom, lfg-panorama-gallery.
- * Après le renommage, GitHub redirige l'ancienne adresse de l'API et donne les zips sous le nouveau nom.
- * La signature reste exigée dans les deux cas : un dépôt recréé sous l'ancien nom ne pourrait rien installer.
+ * Adresses de téléchargement acceptées : les fichiers de release de ce dépôt (renommé
+ * lfg-panorama-gallery le 02/12/2026 ; l'ancien nom n'est plus accepté). La signature reste exigée.
  *
  * @return string[]
  */
 function panorama_gallery_download_prefixes() {
-	return array(
-		'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/',
-		'https://github.com/JuReyms/lfg-panorama-gallery/releases/download/',
-	);
+	return array( 'https://github.com/' . PANORAMA_GALLERY_REPO . '/releases/download/' );
 }
 
 /**
