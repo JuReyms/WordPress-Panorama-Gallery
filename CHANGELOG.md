@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 2.1.2 (non publiée)
+
+- Préparation du renommage du dépôt GitHub en `lfg-panorama-gallery` : les mises à jour acceptent les zips publiés sous l'ancien et sous le nouveau nom, toujours avec la signature exigée. À installer sur les sites avant de renommer le dépôt.
+
 ## 2.1.1 (30/11/2026)
 
 - Le lien « Activer les mises à jour automatiques » reste visible même quand GitHub ne répond pas ou renvoie une release sans signature (réponse en cache juste après une publication) : l'extension se déclare toujours gérée, sans nouvelle version. Nouvel essai après 15 minutes au lieu d'une heure.
