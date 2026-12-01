@@ -14,7 +14,7 @@ Affiche une grande image panoramique défilable horizontalement, avec une miniat
 
 ### Installation
 
-1. Télécharger `panorama-gallery-X.Y.Z.zip` depuis la [dernière release](https://github.com/JuReyms/WordPress-Panorama-Gallery/releases/latest).
+1. Télécharger `panorama-gallery-X.Y.Z.zip` depuis la [dernière release](https://github.com/JuReyms/lfg-panorama-gallery/releases/latest).
 2. Dans WordPress : Extensions > Ajouter > Téléverser une extension, choisir le zip, puis activer.
 3. Dans l'éditeur, insérer le bloc « Panorama » et choisir une image très large.
 
@@ -115,7 +115,7 @@ Displays a large panoramic image with horizontal scrolling and a thumbnail below
 
 ### Installation
 
-1. Download `panorama-gallery-X.Y.Z.zip` from the [latest release](https://github.com/JuReyms/WordPress-Panorama-Gallery/releases/latest).
+1. Download `panorama-gallery-X.Y.Z.zip` from the [latest release](https://github.com/JuReyms/lfg-panorama-gallery/releases/latest).
 2. In WordPress: Plugins > Add New > Upload Plugin, choose the zip, then activate.
 3. In the editor, insert the "Panorama" block and pick a very wide image.
 
